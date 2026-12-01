@@ -671,6 +671,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 .call .btn svg{width:min(36px,5.5cqw,13cqh)!important;height:min(36px,5.5cqw,13cqh)!important}
 .phn{flex:none!important;width:min(270px,52cqw)!important}
 .phn{padding:min(14px,2.2cqw,4cqh)!important}
+.scn-vw{position:relative}.scn-vw video.alt{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}.scn-vw video.off{opacity:0;pointer-events:none}
 /* 말풍선(Excuse me!) 꼬리 */
 .h-say.t{border-radius:14px!important;font-size:14px;padding:6px 12px;width:auto}
 .h-say.t::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--lime);border-bottom:0}
@@ -718,7 +719,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
     <section class="scn" id="scenario" aria-label="시나리오"><div class="scn-st"><div class="scn-in">
 <div class="scn-top"><div class="scn-hd"><span class="ce">04 · 시나리오</span><h3>버튼 하나, 두 사람의 시선</h3></div>
 <div class="scn-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-k="0">손님의 시선</button><button type="button" role="tab" aria-selected="false" data-k="1">직원의 시선</button></div></div>
-<div class="scn-grid"><div class="scn-vw"><video id="scnV" muted loop playsinline preload="metadata" src="videos/VIDEO-02_customer_nosub.mp4"></video><div class="scn-n" id="scnN">1</div><div class="scn-pg"><b id="scnPg"></b></div></div>
+<div class="scn-grid"><div class="scn-vw"><video id="scnV" muted loop playsinline webkit-playsinline preload="auto" poster="videos/poster_customer.jpg" src="videos/VIDEO-02_customer_nosub.mp4"></video><video id="scnV2" class="alt" muted loop playsinline webkit-playsinline preload="auto" poster="videos/poster_staff.jpg" src="videos/VIDEO-03_staff_nosub.mp4"></video><div class="scn-n" id="scnN">1</div><div class="scn-pg"><b id="scnPg"></b></div></div>
 <ol class="scn-ol" id="scnOl"></ol></div>
 <div class="scn-hint" id="scnHint">스크롤하면 <b>직원의 시선</b>으로 이어져요 ↓</div></div></div></section>
     <section class="dtl" id="detail" aria-label="디테일"><div class="dtl-stage">
@@ -812,13 +813,19 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 (function(){var v=document.getElementById('scnV'),ol=document.getElementById('scnOl'),nEl=document.getElementById('scnN'),pg=document.getElementById('scnPg'),tabs=document.querySelectorAll('.scn-tabs button'),sec=document.getElementById('scenario');
 var D=[{src:'videos/VIDEO-02_customer_nosub.mp4',t:[0,5,9,13.5,18.5,20.5],s:['다이얼을 돌려 코너를 고르면 길 안내가 시작돼요','화살표를 따라 매장을 걸어 이동해요','호출 버튼을 눌러 직원에게 제품을 요청해요','직원이 제품을 꺼내 전달해요','손님이 바구니에 제품을 담아요','카메라가 담긴 제품을 인식해야 금액이 표시돼요']},
 {src:'videos/VIDEO-03_staff_nosub.mp4',t:[0,1.75,4,6.25,10],s:['휴대폰으로 고객 호출 알림을 받아요','맵에서 호출된 코너 위치를 확인해요','해당 코너로 이동해요','진열대에서 제품을 꺼내 손님에게 전달해요','단말기로 응대 완료를 확인해요']}];
-var k=0,cur=-1;function build(){ol.innerHTML='';D[k].s.forEach(function(s,i){var li=document.createElement('li');li.innerHTML=(/카메라/.test(s)?'<svg class="cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>':'')+s;li.onclick=function(){v.currentTime=D[k].t[i]+.05;v.play().catch(function(){})};ol.appendChild(li)});cur=-1}
-function sel(n){k=n;tabs.forEach(function(b,i){b.setAttribute('aria-selected',String(i===n))});v.src=D[n].src;build();v.load();v.play().catch(function(){})}
+var VS=[v,document.getElementById('scnV2')];VS[1].classList.add('off');var k=0,cur=-1;function build(){ol.innerHTML='';D[k].s.forEach(function(s,i){var li=document.createElement('li');li.innerHTML=(/카메라/.test(s)?'<svg class="cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>':'')+s;li.onclick=function(){v.currentTime=D[k].t[i]+.05;v.play().catch(function(){})};ol.appendChild(li)});cur=-1}
+function sel(n){k=n;tabs.forEach(function(b,i){b.setAttribute('aria-selected',String(i===n))});var old=v;v=VS[n];if(old!==v){old.pause();old.classList.add('off');v.classList.remove('off');try{v.currentTime=0}catch(e){}}build();v.play().catch(function(){})}
 tabs.forEach(function(b){b.onclick=function(){var n=+b.dataset.k,tot=sec.offsetHeight-innerHeight;scrollTo({top:sec.offsetTop+tot*(n?.62:.04),behavior:'smooth'})}});
 var tk2=false;function su(){tk2=false;var r=sec.getBoundingClientRect(),tot=sec.offsetHeight-innerHeight;if(tot<=0)return;var p=-r.top/tot;if(p<-.1||p>1.1)return;var n=p>=.5?1:0;if(n!==k)sel(n);document.getElementById('scnHint').style.visibility=n?'hidden':'visible'}
 addEventListener('scroll',function(){if(!tk2){tk2=true;requestAnimationFrame(su)}},{passive:true});
-v.addEventListener('timeupdate',function(){var t=v.currentTime,T=D[k].t,i=0;for(var j=0;j<T.length;j++)if(t>=T[j])i=j;if(i!==cur){cur=i;[].forEach.call(ol.children,function(li,j){li.classList.toggle('cur',j===i)});nEl.textContent=i+1}pg.style.width=(v.duration?t/v.duration*100:0)+'%'});
-build();new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)v.play().catch(function(){});else v.pause()})},{threshold:.35}).observe(v);
+function onTU(){if(this!==v)return;var t=v.currentTime,T=D[k].t,i=0;for(var j=0;j<T.length;j++)if(t>=T[j])i=j;if(i!==cur){cur=i;[].forEach.call(ol.children,function(li,j){li.classList.toggle('cur',j===i)});nEl.textContent=i+1}pg.style.width=(v.duration?t/v.duration*100:0)+'%'}
+VS.forEach(function(x){x.addEventListener('timeupdate',onTU)});
+build();
+/* 화면 근처에 오기 전에 미리 받아 두고, 보이면 바로 재생 */
+var vis=false;function go(){if(vis)v.play().catch(function(){})}
+new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;if(vis)v.play().catch(function(){});else VS.forEach(function(x){x.pause()})})},{threshold:.2}).observe(document.querySelector('.scn-vw'));
+VS.forEach(function(x){x.addEventListener('canplay',go);x.addEventListener('loadeddata',go);x.load()});
+['touchstart','pointerdown','scroll','click'].forEach(function(ev){addEventListener(ev,function f(){if(vis&&v.paused)v.play().catch(function(){});else if(!vis)return;removeEventListener(ev,f)},{passive:true})});
 })();
 
 (function(){var sec=document.getElementById('detail'),dp=sec.querySelectorAll('.dp'),N=document.getElementById('dtN'),T=document.getElementById('dtT'),D=document.getElementById('dtD'),box=sec.querySelector('.dtl-t'),cur=-1,tk=false;
