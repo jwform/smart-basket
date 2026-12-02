@@ -762,7 +762,7 @@ function mk(){
   API.basket=ProductViewer(pvB,{url:'models/3D-02_with-basket.glb',fallbackScript:'models/3D-02_with-basket.glb.js',fallbackVar:'__GLB_B64_BASKET',fitToModel:true,autoDelay:8000,onLoad:()=>setTimeout(window.__showAll,50),onError:()=>console.warn('3D load failed')});
 }
 /* 제품 소개는 미리 만든 이미지로 보여주고, 3D는 직접 체험 구역 근처에서만 늦게 불러옵니다 */
-window.__thrP=ld('lib/three.bundle.js');window.__thrP.then(()=>ld('lib/viewer.js')).then(()=>new Promise(r=>{let done=false;const go=()=>{if(done)return;done=true;r()};const te=document.getElementById('try');new IntersectionObserver(es=>{if(es[0].isIntersecting)go()},{rootMargin:'1400px 0px'}).observe(te)})).then(mk).catch(e=>console.error(e));
+window.__thrP=ld('lib/three.bundle.js?v=33');window.__thrP.then(()=>ld('lib/viewer.js?v=33')).then(()=>new Promise(r=>{let done=false;const go=()=>{if(done)return;done=true;r()};const te=document.getElementById('try');new IntersectionObserver(es=>{if(es[0].isIntersecting)go()},{rootMargin:'1400px 0px'}).observe(te)})).then(mk).catch(e=>console.error(e));
 })();
 
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12});
@@ -792,7 +792,7 @@ function boot(){if(!window.Story||!window.__buildGLB){return setTimeout(boot,200
 function fail(e){console.warn('CTXfail',e&&(e.message||e.type||e));P.classList.add('nogl');ld.classList.add('off');cur=-1;upd()}
 setTimeout(function(){if(!S)fail()},60000);cv.addEventListener('webglcontextlost',fail);
 function whenThree(cb){if(window.THREE&&window.POST!==undefined||window.THREE&&window.__buildGLB)cb();else setTimeout(function(){whenThree(cb)},100)}
-whenThree(function(){var sc=document.createElement('script');sc.src='lib/story.js?v=4';sc.onerror=fail;sc.onload=function(){boot()};document.head.appendChild(sc)});
+whenThree(function(){var sc=document.createElement('script');sc.src='lib/story.js?v=33';sc.onerror=fail;sc.onload=function(){boot()};document.head.appendChild(sc)});
 upd();
 })();
 </script>
