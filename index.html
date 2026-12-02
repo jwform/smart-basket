@@ -814,16 +814,22 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 var D=[{src:'videos/VIDEO-02_customer_nosub.mp4',t:[0,5,9,13.5,18.5,20.5],s:['다이얼을 돌려 코너를 고르면 길 안내가 시작돼요','화살표를 따라 매장을 걸어 이동해요','호출 버튼을 눌러 직원에게 제품을 요청해요','직원이 제품을 꺼내 전달해요','손님이 바구니에 제품을 담아요','카메라가 담긴 제품을 인식해야 금액이 표시돼요']},
 {src:'videos/VIDEO-03_staff_nosub.mp4',t:[0,1.75,4,6.25,10],s:['휴대폰으로 고객 호출 알림을 받아요','맵에서 호출된 코너 위치를 확인해요','해당 코너로 이동해요','진열대에서 제품을 꺼내 손님에게 전달해요','단말기로 응대 완료를 확인해요']}];
 var VS=[v,document.getElementById('scnV2')];VS[1].classList.add('off');var k=0,cur=-1;function build(){ol.innerHTML='';D[k].s.forEach(function(s,i){var li=document.createElement('li');li.innerHTML=(/카메라/.test(s)?'<svg class="cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>':'')+s;li.onclick=function(){v.currentTime=D[k].t[i]+.05;v.play().catch(function(){})};ol.appendChild(li)});cur=-1}
-function sel(n){k=n;tabs.forEach(function(b,i){b.setAttribute('aria-selected',String(i===n))});var old=v;v=VS[n];if(old!==v){old.pause();old.classList.add('off');v.classList.remove('off');try{v.currentTime=0}catch(e){}}build();v.play().catch(function(){})}
+function sel(n){k=n;tabs.forEach(function(b,i){b.setAttribute('aria-selected',String(i===n))});var old=v;v=VS[n];if(old!==v){old.pause();old.classList.add('off');v.classList.remove('off');try{v.currentTime=0}catch(e){}}build();if(vis){armed=true;v.play().catch(function(){})}}
 tabs.forEach(function(b){b.onclick=function(){var n=+b.dataset.k,tot=sec.offsetHeight-innerHeight;scrollTo({top:sec.offsetTop+tot*(n?.62:.04),behavior:'smooth'})}});
-var tk2=false;function su(){tk2=false;var r=sec.getBoundingClientRect(),tot=sec.offsetHeight-innerHeight;if(tot<=0)return;var p=-r.top/tot;if(p<-.1||p>1.1)return;var n=p>=.5?1:0;if(n!==k)sel(n);document.getElementById('scnHint').style.visibility=n?'hidden':'visible'}
+var tk2=false,armed=false,vis=false;
+function fresh(){armed=true;VS.forEach(function(x){x.pause()});try{v.currentTime=0}catch(e){}v.play().catch(function(){})}
+function su(){tk2=false;var r=sec.getBoundingClientRect(),tot=sec.offsetHeight-innerHeight;if(tot<=0)return;var p=-r.top/tot;
+ var act=r.top<innerHeight*.5&&r.bottom>innerHeight*.5;
+ if(act&&!vis){vis=true;var n0=p>=.5?1:0;if(n0!==k){sel(n0)}else fresh();document.getElementById('scnHint').style.visibility=n0?'hidden':'visible';return}
+ if(!act&&vis){vis=false;armed=false;VS.forEach(function(x){x.pause();try{x.currentTime=0}catch(e){}});if(k!==0){sel(0);VS.forEach(function(x){x.pause();try{x.currentTime=0}catch(e){}})}return}
+ if(p<-.1||p>1.1)return;var n=p>=.5?1:0;if(n!==k){sel(n)}document.getElementById('scnHint').style.visibility=n?'hidden':'visible'}
 addEventListener('scroll',function(){if(!tk2){tk2=true;requestAnimationFrame(su)}},{passive:true});
-function onTU(){if(this!==v)return;var t=v.currentTime,T=D[k].t,i=0;for(var j=0;j<T.length;j++)if(t>=T[j])i=j;if(i!==cur){cur=i;[].forEach.call(ol.children,function(li,j){li.classList.toggle('cur',j===i)});nEl.textContent=i+1}pg.style.width=(v.duration?t/v.duration*100:0)+'%'}
+function onTU(){if(this!==v)return;if(armed){armed=false;if(v.currentTime>.8){try{v.currentTime=0}catch(e){}}}var t=v.currentTime,T=D[k].t,i=0;for(var j=0;j<T.length;j++)if(t>=T[j])i=j;if(i!==cur){cur=i;[].forEach.call(ol.children,function(li,j){li.classList.toggle('cur',j===i)});nEl.textContent=i+1}pg.style.width=(v.duration?t/v.duration*100:0)+'%'}
 VS.forEach(function(x){x.addEventListener('timeupdate',onTU)});
 build();
 /* 화면 근처에 오기 전에 미리 받아 두고, 보이면 바로 재생 */
-var vis=false;function go(){if(vis)v.play().catch(function(){})}
-new IntersectionObserver(function(es){es.forEach(function(e){var was=vis;vis=e.isIntersecting;if(vis){if(!was){try{v.currentTime=0}catch(x){}}v.play().catch(function(){})}else VS.forEach(function(x){x.pause();try{x.currentTime=0}catch(y){}})})},{threshold:.01,rootMargin:'0px 0px 30% 0px'}).observe(document.querySelector('.scn-vw'));
+function go(){if(vis&&v.paused)v.play().catch(function(){})}
+
 VS.forEach(function(x){x.addEventListener('canplay',go);x.addEventListener('loadeddata',go)});
 /* 모바일: 미리 재생을 걸어 바로 받기 시작하고, 화면 밖이면 처음 프레임에서 멈춰 둠 */
 VS.forEach(function(x){x.addEventListener('playing',function(){if(!vis){x.pause();try{x.currentTime=0}catch(e){}}})});
